@@ -36,7 +36,12 @@ Añadir 12 unidades nuevas (13–24) al final de `js/data/vocab.js` y `js/data/g
 
 ## 4. Aprender mejor
 
-- [ ] En gramática y colocaciones, explicar por qué la opción elegida es incorrecta, no solo cuál era la correcta.
+- [x] Al fallar, mostrar la frase tal como la construyó el alumno, tachada, junto a la correcta; y notas de por qué en las colocaciones con falsos amigos.
+- [ ] Notas por cada opción incorrecta en gramática, unidades 1–6 (sexto elemento de cada pregunta: `{ "opción incorrecta": "por qué no" }`).
+- [ ] Notas por cada opción incorrecta en gramática, unidades 7–12.
+- [ ] Notas por cada opción incorrecta en gramática, unidades 13–18.
+- [ ] Notas por cada opción incorrecta en gramática, unidades 19–24.
+- [ ] Notas en las colocaciones que aún no tienen (102 de 152).
 - [ ] Opciones de vocabulario elegidas a mano para las palabras donde las aleatorias resulten ambiguas.
 - [ ] Plan hacia la fecha del examen: el alumno indica el día y la app reparte el trabajo y avisa si va con retraso.
 - [ ] Estadísticas por tema y por punto de gramática en Progreso, con acceso directo a practicar lo más flojo.
@@ -68,3 +73,4 @@ Añadir 12 unidades nuevas (13–24) al final de `js/data/vocab.js` y `js/data/g
 ## Nota sobre el fin de semana del 27–30 de noviembre
 
 El trabajo en bucle se detuvo el viernes 27 a las 15:09 y no se reanudó hasta el lunes 30 a las 07:37: la sesión quedó parada (lo más probable, el equipo entró en suspensión). Todo lo anterior a esa hora se hizo el viernes por la tarde; durante el sábado y el domingo no se avanzó nada.
+- 2026-11-30 · Respuestas incorrectas: al fallar una pregunta de hueco se muestra la frase del alumno tachada (✗) y la correcta. El motor admite notas por opción en gramática y una nota general en colocaciones; 50 colocaciones ya la tienen (falsos amigos y calcos del español: miss/lose, attend/assist, pretend/claim, lend/borrow, rise/raise, tell/say…). El validador comprueba el formato de las notas.

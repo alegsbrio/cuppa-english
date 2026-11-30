@@ -39,12 +39,13 @@ const gqs = [];
 D.grammar.forEach(g => {
   if (!g.title || !g.level || !g.rule || !g.es || !Array.isArray(g.ex) || g.ex.length < 2) fail('grammar unit fields: ' + g.title);
   if (g.qs.length !== 8) fail('grammar unit "' + g.title + '" must have 8 questions');
-  g.qs.forEach(q => { gqs.push(q); if (q.length !== 5 || !q[0].includes('___') || new Set(q.slice(1, 4)).size !== 3 || !q[4]) fail('grammar question: ' + q[0]); });
+  g.qs.forEach(q => { gqs.push(q); if (q.length < 5 || q.length > 6 || !q[0].includes('___') || new Set(q.slice(1, 4)).size !== 3 || !q[4]) fail('grammar question: ' + q[0]);
+    if (q[5] !== undefined && (typeof q[5] !== 'object' || Object.keys(q[5]).some(k => k !== q[2] && k !== q[3]) || Object.values(q[5]).some(v => typeof v !== 'string' || !v))) fail('grammar notes must be keyed by the two wrong options: ' + q[0]); });
 });
 uniq(gqs, q => q[0], 'grammar sentence');
 
 // collocations [phrase with ___, correct, wrong, wrong]; word formation [sentence with ___ ... (base), answer]
-D.colloc.forEach(q => { if (q.length !== 4 || !q[0].includes('___') || new Set(q.slice(1)).size !== 3) fail('collocation: ' + q[0]); });
+D.colloc.forEach(q => { if (q.length < 4 || q.length > 5 || !q[0].includes('___') || new Set(q.slice(1, 4)).size !== 3 || (q[4] !== undefined && (typeof q[4] !== 'string' || !q[4]))) fail('collocation: ' + q[0]); });
 uniq(D.colloc, q => q[0], 'collocation');
 D.wordform.forEach(q => { if (q.length !== 2 || !q[0].includes('___') || !/\([a-z]+\)$/.test(q[0]) || !q[1]) fail('word formation: ' + q[0]); });
 uniq(D.wordform, q => q[0], 'word formation');

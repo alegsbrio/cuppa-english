@@ -141,7 +141,9 @@ audio { width: 100%; }
 .fb { border-radius: 14px; padding: 14px; }
 .fb.good { background: var(--goodbg); } .fb.bad { background: var(--badbg); }
 .fb > b { display: block; margin-bottom: 6px; } .fb.good > b { color: var(--good); } .fb.bad > b { color: var(--bad); }
-.fb p { margin: 0 0 6px; } .after { font-family: Georgia, serif; }
+.fb p { margin: 0 0 6px; }
+.not s { opacity: .75; }
+.whynot { font-size: .92rem; } .after { font-family: Georgia, serif; }
 .end { text-align: center; padding-top: 40px; }
 .end .cup { font-size: 4rem; } .score { font-size: 1.3rem; } .xp { color: var(--gold); font-weight: 700; font-size: 1.2rem; } .msg { font-weight: 700; }
 .miss { text-align: left; border-top: 1px solid var(--line); padding: 8px 0; } .miss p { margin: 0; }

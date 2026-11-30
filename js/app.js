@@ -213,13 +213,13 @@ function vq(w, kind) {
 }
 function gq(ui, qi) {
   const q = D.grammar[ui].qs[qi];
-  return { t: 'mcq', prompt: 'Choose the correct option.', sub: q[0], opts: shuffle([q[1], q[2], q[3]]), ans: q[1], expl: q[4], after: q[0].replace('___', q[1]), gid: ui + '-' + qi, requeue: true, cat: 'core' };
+  return { t: 'mcq', prompt: 'Choose the correct option.', sub: q[0], opts: shuffle([q[1], q[2], q[3]]), ans: q[1], expl: q[4], after: q[0].replace('___', q[1]), gid: ui + '-' + qi, requeue: true, cat: 'core', why: q[5] };
 }
 function gramInfo(u) {
   return { t: 'info', html: `<span class="tag">${esc(u.level)} · Grammar</span><h2>${esc(u.title)}</h2><p class="instr">Read the examples. What do you notice? Work out the rule before you open it.</p>${u.ex.map(e => `<blockquote>${esc(e)}</blockquote>`).join('')}<details><summary>The rule</summary><p>${esc(u.rule)}</p></details><details><summary>Nota en español</summary><p>${esc(u.es)}</p></details>` };
 }
 const britQ = i => { const q = D.british[i]; return { t: 'mcq', prompt: q[0], opts: shuffle(q.slice(1)), ans: q[1], requeue: true }; };
-const cq = i => { const q = D.colloc[i]; return { t: 'mcq', prompt: 'Choose the word that completes the phrase.', sub: q[0], opts: shuffle(q.slice(1, 4)), ans: q[1], after: q[0].replace('___', q[1]), word: 'c:' + i, requeue: true, cat: 'core' }; };
+const cq = i => { const q = D.colloc[i]; return { t: 'mcq', prompt: 'Choose the word that completes the phrase.', sub: q[0], opts: shuffle(q.slice(1, 4)), ans: q[1], after: q[0].replace('___', q[1]), word: 'c:' + i, requeue: true, cat: 'core', note: q[4] }; };
 const fq = i => { const q = D.wordform[i]; return { t: 'type', prompt: 'Write the word in brackets in the correct form.', sub: q[0], ans: q[1], after: q[0].replace('___', q[1]).replace(/\s*\([^)]*\)$/, ''), word: 'f:' + i, requeue: true, cat: 'core' }; };
 // items due for review first, then new ones (p = key prefix in S.words)
 function srsPick(p, list, n) {
@@ -451,11 +451,19 @@ function stepHtml(st) {
 const checklist = a => '<h3>Check yourself</h3>' + a.map(x => `<label class="chk"><input type="checkbox"> ${esc(x)}</label>`).join('');
 const wcText = (n, k) => `<b class="${n >= k.min && n <= k.max ? 'okc' : ''}">${n}</b> words · target ${k.min}–${k.max}`;
 
+// after a wrong answer: the sentence as the learner built it, crossed out, and why that option does not work
+function wrongHtml(st) {
+  if (st.t !== 'mcq' || ui.pick == null) return '';
+  const chosen = st.opts[ui.pick];
+  return (st.sub && st.sub.includes('___') ? `<p class="not">✗ <s>${esc(st.sub.replace('___', chosen))}</s></p>` : '')
+    + (st.why && st.why[chosen] ? `<p class="whynot">${esc(st.why[chosen])}</p>` : '')
+    + (st.note ? `<p class="whynot">${esc(st.note)}</p>` : '');
+}
 function footHtml(st) {
   const P = (act, label) => `<button id="primary" class="btn red" data-act="${act}">${label}</button>`;
   if (ui.answered && ['mcq', 'type', 'order', 'build'].includes(st.t)) {
     const corr = st.t === 'order' ? st.rest.map((s, i) => (i + 2) + '. ' + s).join(' ') : st.ans;
-    return `<div class="fb ${ui.ok ? 'good' : 'bad'}"><b>${ui.ok ? '✓ Correct!' + (ses.combo && ses.combo % 5 === 0 ? ` ${ses.combo} in a row · +5 XP` : '') : '✗ Not quite'}</b>${ui.ok ? '' : `<p>Answer: <b>${esc(corr)}</b></p>`}${st.expl ? `<p>${esc(st.expl)}</p>` : ''}${st.after ? `<p class="after">${esc(st.after)} <button class="snd" data-act="say" data-arg="${esc(st.after)}">🔊</button></p>` : ''}${P('next', 'Continue')}</div>`;
+    return `<div class="fb ${ui.ok ? 'good' : 'bad'}"><b>${ui.ok ? '✓ Correct!' + (ses.combo && ses.combo % 5 === 0 ? ` ${ses.combo} in a row · +5 XP` : '') : '✗ Not quite'}</b>${ui.ok ? '' : wrongHtml(st) + `<p>Answer: <b>${esc(corr)}</b></p>`}${st.expl ? `<p>${esc(st.expl)}</p>` : ''}${st.after ? `<p class="after">${esc(st.after)} <button class="snd" data-act="say" data-arg="${esc(st.after)}">🔊</button></p>` : ''}${P('next', 'Continue')}</div>`;
   }
   if (ui.answered || st.t === 'card' || st.t === 'info') return P('next', 'Continue');
   if (st.t === 'type') return P('check', 'Check');
