@@ -118,6 +118,7 @@ const L = {
   weakT: ['Tus puntos débiles', 'Your weak points'], weakN: ['Lo que más fallas, por tema y por punto de gramática, con acceso directo para practicarlo.', 'What you get wrong most, by topic and by grammar point, with a shortcut to practise it.'],
   weakNone: ['Aún no hay datos suficientes. Sigue con los desafíos.', 'Not enough data yet. Keep doing the challenges.'], weakGood: ['Nada por debajo del 85 %. ¡Buen trabajo!', 'Nothing below 85%. Well done!'],
   weakAll: ['Ver todas las unidades', 'See every unit'], ans: ['respuestas', 'answers'],
+  prT: ['Pronunciación: escucha, grábate y compara (8 palabras)', 'Pronunciation: listen, record and compare (8 words)'],
   cont: ['Continuar', 'Continue'], allDone: ['¡Día completado! Sigue en Práctica o vuelve mañana.', 'Day complete! Carry on in Practice or come back tomorrow.'],
   know: ['Ya la conozco →', 'I already know this →'],
   wfT: ['Formación de palabras (10 preguntas)', 'Word formation (10 questions)'],
@@ -466,6 +467,15 @@ function stepHtml(st) {
   } else if (st.t === 'build') {
     const ord = ui.order || [];
     h += `<p class="prompt">${esc(st.prompt)}</p><button class="btn blue" data-act="say" data-arg="${esc(st.audio)}">🔊 Listen</button><div class="line">${ord.map((x, n) => `<button class="chip on" data-act="unplace" data-arg="${n}" ${dis}>${esc(st.toks[st.shuf[x]])}</button>`).join('')}</div><div class="pool">${st.shuf.map((ti, x) => ord.includes(x) ? '' : `<button class="chip" data-act="place" data-arg="${x}" ${dis}>${esc(st.toks[ti])}</button>`).join('')}</div>`;
+  } else if (st.t === 'say') {
+    // pronunciation: hear the British model, record yourself, play both and compare
+    const w = st.w;
+    h += `<p class="prompt">Listen, then record yourself and compare.</p><div class="wcard"><span class="tag">${esc(w.pos)}</span><h1>${esc(w.w)}</h1><p class="def">${esc(w.def)}</p><blockquote>${hl(w)}</blockquote>
+    <button class="btn blue" data-act="say" data-arg="${esc(w.w)}">🔊 Listen to the word</button><button class="btn blue" data-act="say" data-arg="${esc(w.ex)}">🔊 Listen to the sentence</button>`
+      + (ui.phase === 'talk' ? '<p class="instr">● Recording… say the word, then the sentence.</p><button class="btn red" data-act="prStop">■ Stop</button>'
+        : `<button class="btn red" data-act="prStart">● ${ui.url ? 'Record again' : 'Record yourself'}</button>`)
+      + (ui.url ? `<p class="qn">Your recording</p><audio controls src="${ui.url}"></audio>` : '')
+      + (ui.nomic ? '<p class="instr">No microphone available. Repeat the word aloud after the model.</p>' : '') + '</div>';
   } else if (st.t === 'info') {
     h += `<div class="info">${st.html}</div>`;
   } else if (st.t === 'mcq') {
@@ -514,6 +524,7 @@ function footHtml(st) {
     const corr = st.t === 'order' ? st.rest.map((s, i) => (i + 2) + '. ' + s).join(' ') : st.ans;
     return `<div class="fb ${ui.ok ? 'good' : 'bad'}"><b>${ui.ok ? '✓ Correct!' + (ses.combo && ses.combo % 5 === 0 ? ` ${ses.combo} in a row · +5 XP` : '') : '✗ Not quite'}</b>${ui.ok ? '' : wrongHtml(st) + `<p>Answer: <b>${esc(corr)}</b></p>`}${st.expl ? `<p>${esc(st.expl)}</p>` : ''}${st.after ? `<p class="after">${esc(st.after)} <button class="snd" data-act="say" data-arg="${esc(st.after)}">🔊</button></p>` : ''}${P('next', 'Continue')}</div>`;
   }
+  if (st.t === 'say') return ui.phase === 'talk' ? '' : ui.url || ui.nomic ? P('sayDone', 'Continue') : '<button class="link" data-act="next">Skip this word</button>';
   if (ui.answered || st.t === 'card' || st.t === 'info') return P('next', 'Continue');
   if (st.t === 'type') return P('check', 'Check');
   if (st.t === 'order' || st.t === 'build') return (ui.order || []).length === st.shuf.length ? P('check', 'Check') : '';
@@ -569,7 +580,7 @@ function vPractice() {
   const sec = type => `<section class="card"><h2>${ICON[type]} ${t(type)}</h2>${D[type].map(x => `<button class="row" data-act="skill" data-arg="${type}:${x.id}"><span>Part ${x.part} · ${esc(x.title)}</span><span class="go">${S.done[x.id] ? '✓' : '›'}</span></button>`).join('')}</section>`;
   return `<header class="top"><div><h1>${t('practice')}</h1></div></header>
   <section class="card"><h2>📝 ${t('mockH')}</h2><p class="note">${t('mockN')}</p>${mrow('mock', t('mockC'), S.mock)}${mrow('mockR', t('mockRd'), S.mockR)}${mrow('mockL', t('mockLs'), S.mockL)}</section>
-  <section class="card"><h2>⚡ ${t('quick')}</h2><button class="row" data-act="errors"><span>❌ ${t('errT')} (${Object.keys(S.err).length})</span><span class="go">›</span></button><button class="row" data-act="colloc"><span>🔗 ${t('colT')}</span><span class="go">›</span></button><button class="row" data-act="wordform"><span>🔤 ${t('wfT')}</span><span class="go">›</span></button><button class="row" data-act="mixGram"><span>🧩 ${t('mixGram')}</span><span class="go">›</span></button><button class="row" data-act="brit8"><span>🇬🇧 ${t('brit8')}</span><span class="go">›</span></button></section>` +
+  <section class="card"><h2>⚡ ${t('quick')}</h2><button class="row" data-act="errors"><span>❌ ${t('errT')} (${Object.keys(S.err).length})</span><span class="go">›</span></button><button class="row" data-act="colloc"><span>🔗 ${t('colT')}</span><span class="go">›</span></button><button class="row" data-act="pron"><span>🎤 ${t('prT')}</span><span class="go">›</span></button><button class="row" data-act="wordform"><span>🔤 ${t('wfT')}</span><span class="go">›</span></button><button class="row" data-act="mixGram"><span>🧩 ${t('mixGram')}</span><span class="go">›</span></button><button class="row" data-act="brit8"><span>🇬🇧 ${t('brit8')}</span><span class="go">›</span></button></section>` +
     ['reading', 'listening', 'writing', 'speaking'].map(sec).join('');
 }
 function vProgress() {
@@ -620,7 +631,7 @@ function draw() {
     if (ses.fin) return;
     const st = ses.steps[ses.i], ti = $('#ti');
     if (ti && !ui.answered) ti.focus();
-    if (!ui.said) { ui.said = true; if (st.t === 'card') say(st.w.w); else if (st.audio) say(st.audio); }
+    if (!ui.said) { ui.said = true; if (st.t === 'card' || st.t === 'say') say(st.w.w); else if (st.audio) say(st.audio); }
     return;
   }
   app.innerHTML = view === 'path' ? vPath() : view === 'unit' ? vUnit(viewArg) : view === 'practice' ? vPractice() : view === 'progress' ? vProgress() : vHome();
@@ -730,6 +741,24 @@ const act = {
     S.exam = v; refreshNew(); save(); draw();
   },
   clearExam() { S.exam = null; refreshNew(); save(); draw(); },
+  pron() { const pool = learnt().length >= 8 ? learnt() : ALL.slice(0, 12); run(t('prT'), shuffle(pool).slice(0, 8).map(w => ({ t: 'say', w }))); },
+  async prStart() {
+    if (ui.phase === 'talk') return;
+    const mine = ui; hush(); mine.phase = 'talk';
+    mine.rec = await recStart();
+    if (ui !== mine) { if (mine.rec) mine.rec.stop(); return; }
+    if (!mine.rec) { mine.phase = 'ready'; mine.nomic = true; return draw(); }
+    draw();
+    mine.timer = setTimeout(() => act.prStop(), 8000);
+  },
+  async prStop() {
+    if (ui.phase !== 'talk') return;
+    const mine = ui; mine.phase = 'ready'; clearTimeout(mine.timer); mine.timer = null;
+    const r = mine.rec; mine.rec = null;
+    mine.url = r ? await r.stop() : null;
+    if (ui === mine) draw();
+  },
+  sayDone() { ses.total++; ses.correct++; ses.xp += 5; next(); },
   reset() { if (confirm(t('resetQ'))) { localStorage.removeItem(KEY); load(); view = 'home'; draw(); } }
 };
 

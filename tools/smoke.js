@@ -33,7 +33,7 @@ require(path.join(root, 'js/app.js'));
 const C = globalThis.__cuppa, D = globalThis.DATA;
 
 /* ---------- helpers ---------- */
-let checks = 0;
+let checks = 0, played = 0;
 const problems = [];
 const ok = (cond, msg) => { checks++; if (!cond) problems.push(msg); };
 const page = where => {
@@ -67,6 +67,12 @@ async function play(name, right = true, opt = {}) {
       const want = st.rest.slice(); if (!right) want.reverse();
       want.forEach(x => C.act.place(String(st.shuf.indexOf(x)))); C.act.check();
     } else if (st.t === 'write') { C.setVal('<b>one</b> two three'); page(name); C.act.selfDone(); }
+    else if (st.t === 'say') {
+      await C.act.prStart(); page(name); await C.act.prStop(); page(name);
+      if (/<audio controls src="blob:/.test(document.querySelector('#app').innerHTML)) played++;
+      else ok(C.ui().nomic, name + ': after recording, the learner should be able to play it back');
+      C.act.sayDone();
+    }
     else if (st.t === 'speak') { await C.act.spStart(); page(name); await C.act.spStop(); }
     else { problems.push(name + ': unknown step type ' + st.t); C.act.quit(); return null; }
   }
@@ -135,6 +141,14 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
     C.act.skill(type + ':' + it.id); perfect(await play(type + ' ' + it.id), type + ' ' + it.id);
     C.act.skill(type + ':' + it.id); await play(type + ' ' + it.id + ' (wrong answers)', false);
   }
+  // the same again with a (fake) microphone, so that the recording path is exercised too
+  navigator.mediaDevices = { getUserMedia: async () => ({ getTracks: () => [{ stop() { } }] }) };
+  def('MediaRecorder', class { constructor() { this.mimeType = 'audio/webm'; } start() { } stop() { if (this.ondataavailable) this.ondataavailable({ data: new Blob(['x']) }); if (this.onstop) this.onstop(); } });
+  C.act.pron(); r = await play('pronunciation with a microphone'); perfect(r, 'pronunciation with a microphone');
+  ok(played === 8, 'with a microphone, all 8 recordings should be playable, got ' + played);
+  C.act.skill('speaking:s1'); perfect(await play('speaking with a microphone'), 'speaking with a microphone');
+  navigator.mediaDevices = undefined;
+  C.act.pron(); r = await play('pronunciation'); perfect(r, 'pronunciation'); ok(r && r.total === 8, 'the pronunciation session should have 8 words');
   for (const a of ['colloc', 'wordform', 'mixGram', 'brit8']) for (let n = 0; n < 6; n++) { C.act[a](); perfect(await play(a), a); }
 
   /* spaced review over two weeks, daily challenges in English */
