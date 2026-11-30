@@ -32,7 +32,7 @@ Añadir 12 unidades nuevas (13–24) al final de `js/data/vocab.js` y `js/data/g
 - [x] Listening: 12 tareas nuevas (repartidas entre las 4 partes).
 - [x] Writing: 6 tareas nuevas con modelo B2. Speaking: 8 nuevas.
 - [x] Rincón británico: de 24 a 60 preguntas.
-- [ ] Simulacros completos y cronometrados de Reading y de Listening con todas sus partes y nota estimada, además del Core que ya existe.
+- [x] Simulacros completos y cronometrados de Reading y de Listening con todas sus partes y nota estimada, además del Core que ya existe.
 
 ## 4. Aprender mejor
 
@@ -63,3 +63,8 @@ Añadir 12 unidades nuevas (13–24) al final de `js/data/vocab.js` y `js/data/g
 - 2026-11-27 · Listening: 12 tareas nuevas (l7–l18), tres por parte: mensajes y avisos, diálogos con datos, opiniones hombre/mujer/ambos y monólogos de inferencia. Total: 18 tareas de Listening.
 - 2026-11-27 · Writing: 6 tareas nuevas (w7–w12) con modelo B2 dentro del límite de palabras, incluida la pareja informal/formal sobre el mismo aviso. Speaking: 8 nuevas (s9–s16), dos por parte. Total: 12 de Writing y 16 de Speaking.
 - 2026-11-27 · Rincón británico: de 24 a 60 preguntas (léxico británico frente al americano, expresiones coloquiales, ortografía, costumbres del pub y cortesía británica).
+- 2026-11-30 · Simulacros de Reading (35 min) y Listening (20 min, máximo dos escuchas): una tarea al azar de cada una de las 4 partes, sin ayudas y con revisión de errores al final. El modo examen admite ya la tarea de ordenar frases. La prueba automática juega ambos simulacros.
+
+## Nota sobre el fin de semana del 27–30 de noviembre
+
+El trabajo en bucle se detuvo el viernes 27 a las 15:09 y no se reanudó hasta el lunes 30 a las 07:37: la sesión quedó parada (lo más probable, el equipo entró en suspensión). Todo lo anterior a esa hora se hizo el viernes por la tarde; durante el sábado y el domingo no se avanzó nada.

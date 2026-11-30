@@ -136,6 +136,10 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
   /* mock test */
   C.act.mock(); r = await play('mock test, all right'); perfect(r, 'mock test'); ok(r && r.total === 50, 'the mock test should have 50 questions');
   C.act.mock(); r = await play('mock test, all wrong', false); ok(r && r.correct === 0 && C.state().mockBest === 50, 'a failed mock keeps the best score');
+  for (const m of ['mockR', 'mockL']) for (let n = 0; n < 8; n++) {
+    C.act[m](); r = await play(m + ', all right'); perfect(r, m); ok(r && r.total >= 12 && C.state()[m] && C.state()[m].score === r.total, m + ' should have 12+ questions and save its result');
+    C.act[m](); r = await play(m + ', all wrong', false); ok(r && r.correct === 0, m + ' all wrong should score 0');
+  }
   ok(C.state().xp > xp1, 'XP should grow');
   views('end');
 

@@ -45,8 +45,7 @@ function sanitize(o) {
     lang: o.lang === 'en' ? 'en' : 'es', rate: [0.8, 0.95, 1.1].includes(o.rate) ? o.rate : 0.95, snd: o.snd !== false, ob: o.ob ? 1 : 0,
     mockBest: Math.max(0, num(o.mockBest, 0)), mock: null, days: {}, words: {}, gram: {}, gt: {}, err: {}, acc: {}, done: {}
   };
-  const m = o.mock;
-  if (m && typeof m.score === 'number' && typeof m.of === 'number' && DAY.test(m.d)) s.mock = { d: m.d, score: m.score, of: m.of };
+  for (const k of ['mock', 'mockR', 'mockL']) { const m = o[k]; s[k] = m && typeof m.score === 'number' && typeof m.of === 'number' && DAY.test(m.d) ? { d: m.d, score: m.score, of: m.of } : null; }
   for (const [k, d] of ents(o.days)) {
     if (!DAY.test(k) || !d || !Array.isArray(d.c) || d.c.length !== 5) continue;
     s.days[k] = { c: d.c.map(x => x ? 1 : 0), xp: Math.max(0, num(d.xp, 0)), plan: validPlan(d.plan) ? d.plan : null };
@@ -87,7 +86,9 @@ const L = {
   words: ['Palabras', 'Words'], grammar: ['Gramática', 'Grammar'],
   learnUnit: ['Aprender / practicar vocabulario', 'Learn / practise vocabulary'], gramUnit: ['Practicar gramática', 'Practise grammar'],
   back: ['← Volver', '← Back'],
-  mockT: ['Simulacro Aptis Core', 'Aptis Core mock test'], mockS: ['50 preguntas de gramática y vocabulario · 25 minutos · sin ayudas', '50 grammar and vocabulary questions · 25 minutes · no help'],
+  mockT: ['Simulacro Aptis Core', 'Aptis Core mock test'],
+  mockH: ['Simulacros de examen', 'Mock exams'], mockN: ['Cronometrados y sin ayudas, como el examen. La nota es orientativa.', 'Timed and with no help, like the exam. The score is only a guide.'],
+  mockC: ['Core · gramática y vocabulario · 25 min', 'Core · grammar and vocabulary · 25 min'], mockRd: ['Reading · las 4 partes · 35 min', 'Reading · all 4 parts · 35 min'], mockLs: ['Listening · las 4 partes · 20 min · dos escuchas', 'Listening · all 4 parts · 20 min · two plays'], mockS: ['50 preguntas de gramática y vocabulario · 25 minutos · sin ayudas', '50 grammar and vocabulary questions · 25 minutes · no help'],
   last: ['Último resultado', 'Last result'],
   mixGram: ['Gramática mixta (10 preguntas)', 'Mixed grammar (10 questions)'], brit8: ['Rincón británico (8 preguntas)', 'British corner (8 questions)'],
   quick: ['Práctica rápida', 'Quick practice'],
@@ -268,13 +269,21 @@ function mixedGram(n) {
   const a = []; D.grammar.forEach((u, ui) => u.qs.forEach((q, qi) => a.push([ui, qi])));
   return shuffle(a).slice(0, n).map(x => gq(x[0], x[1]));
 }
+// a full mock of one skill: one task of each part of the exam, chosen at random, timed and with no feedback
+function skillMock(type, mins, label, key) {
+  const steps = [1, 2, 3, 4].flatMap(p => {
+    const c = D[type].filter(x => x.part === p);
+    return c.length ? skillSteps(type, c[Math.floor(Math.random() * c.length)].id).filter(s => s.t !== 'info') : [];
+  });
+  run(t(label), steps, s => { S[key] = { d: dateStr(), score: s.correct, of: s.steps.length }; }, { exam: true, mins });
+}
 function skillSteps(type, id) {
   const it = D[type].find(x => x.id === id);
   if (type === 'writing') return [{ t: 'write', task: it }];
   if (type === 'speaking') return [{ t: 'speak', task: it }];
   if (it.type === 'order') return [{ t: 'order', title: it.title, first: it.s[0], rest: it.s.slice(1), shuf: shuffle(it.s.slice(1)), cat: 'reading' }];
   const head = `<span class="tag">Aptis ${type === 'reading' ? 'Reading' : 'Listening'} · Part ${it.part}</span><h3>${esc(it.title)}</h3>${it.instr ? `<p class="instr">${esc(it.instr)}</p>` : ''}`;
-  const extra = type === 'reading' ? { passage: head + paras(it.text), cat: type } : { passage: head, script: it.script, cat: type };
+  const extra = type === 'reading' ? { passage: head + paras(it.text), cat: type, ctx: it.title } : { passage: head, script: it.script, cat: type, ctx: it.title };
   const steps = it.qs.map(q => it.fixed
     ? { ...extra, t: 'mcq', prompt: q[0], opts: it.fixed, ans: it.fixed[q[1]] }
     : { ...extra, t: 'mcq', prompt: q[0], opts: shuffle(q.slice(1)), ans: q[1] });
@@ -365,6 +374,17 @@ function grade(ok) {
     if (!ok && st.requeue) ses.steps.push({ ...st, retry: true, opts: st.opts ? shuffle(st.opts) : undefined });
   }
   save(); draw();
+}
+// exam mode: no feedback, just record the answer and move on
+function examAnswer(st, ok, you) {
+  accAdd(st, ok); if (st.gid) ses.res[st.gid] = ok;
+  if (ok) ses.correct++;
+  else {
+    const k = errKey(st); if (k) { S.err[k] = 1; save(); }
+    ses.miss.push({ q: (st.ctx ? st.ctx + ' · ' : '') + (st.sub || st.big || st.title || st.prompt), you: you || '—', ans: st.t === 'order' ? st.rest.join(' ') : st.ans });
+  }
+  if (ses.place) placeStop();
+  next();
 }
 function selfDone() { ui.answered = true; ui.ok = true; ses.total++; ses.correct++; ses.xp += 30; draw(); }
 function next() {
@@ -487,9 +507,10 @@ function vUnit(i) {
   <section class="card"><h2>${t('words')}</h2>${ALL.filter(w => w.u === i).map(w => `<div class="wrow ${S.words[w.w] ? 'k' : ''}"><button class="snd" data-act="say" data-arg="${esc(w.w)}">🔊</button><div><b>${esc(w.w)}</b> <small>${esc(w.pos)}</small><p>${esc(w.def)}</p></div><span class="bx">${S.words[w.w] ? '●'.repeat(Math.max(1, S.words[w.w].box)) : ''}</span></div>`).join('')}</section>`;
 }
 function vPractice() {
+  const mrow = (a, label, m) => `<button class="row" data-act="${a}"><span>${label}${m ? `<small> · ${t('last')}: ${m.score}/${m.of} (${m.d})</small>` : ''}</span><span class="go">›</span></button>`;
   const sec = type => `<section class="card"><h2>${ICON[type]} ${t(type)}</h2>${D[type].map(x => `<button class="row" data-act="skill" data-arg="${type}:${x.id}"><span>Part ${x.part} · ${esc(x.title)}</span><span class="go">${S.done[x.id] ? '✓' : '›'}</span></button>`).join('')}</section>`;
   return `<header class="top"><div><h1>${t('practice')}</h1></div></header>
-  <section class="card"><h2>📝 ${t('mockT')}</h2><p class="note">${t('mockS')}</p>${S.mock ? `<p class="note">${t('last')}: <b>${S.mock.score}/${S.mock.of}</b> (${S.mock.d})</p>` : ''}<button class="btn red" data-act="mock">${t('start')}</button></section>
+  <section class="card"><h2>📝 ${t('mockH')}</h2><p class="note">${t('mockN')}</p>${mrow('mock', t('mockC'), S.mock)}${mrow('mockR', t('mockRd'), S.mockR)}${mrow('mockL', t('mockLs'), S.mockL)}</section>
   <section class="card"><h2>⚡ ${t('quick')}</h2><button class="row" data-act="errors"><span>❌ ${t('errT')} (${Object.keys(S.err).length})</span><span class="go">›</span></button><button class="row" data-act="colloc"><span>🔗 ${t('colT')}</span><span class="go">›</span></button><button class="row" data-act="wordform"><span>🔤 ${t('wfT')}</span><span class="go">›</span></button><button class="row" data-act="mixGram"><span>🧩 ${t('mixGram')}</span><span class="go">›</span></button><button class="row" data-act="brit8"><span>🇬🇧 ${t('brit8')}</span><span class="go">›</span></button></section>` +
     ['reading', 'listening', 'writing', 'speaking'].map(sec).join('');
 }
@@ -547,7 +568,11 @@ const act = {
   unit(a) { view = 'unit'; viewArg = +a; draw(); window.scrollTo(0, 0); },
   startCh(a) { startCh(+a); },
   say(a) { say(a); },
-  playScript() { const st = ses.steps[ses.i]; if (st.t !== 'info') { ses.plays.set(st.script, (ses.plays.get(st.script) || 0) + 1); draw(); } sayScript(st.script); },
+  playScript() {
+    const st = ses.steps[ses.i];
+    if (st.t !== 'info') { const n = ses.plays.get(st.script) || 0; if (ses.exam && n >= 2) return toast('In the exam you can only listen twice.'); ses.plays.set(st.script, n + 1); draw(); }
+    sayScript(st.script);
+  },
   errors() { const s = errSteps(); if (!s.length) return toast(t('noErr')); run(t('errT'), s, null, { fix: true }); },
   colloc() { run(t('colT'), collocPick(10).map(cq)); },
   export() {
@@ -559,14 +584,17 @@ const act = {
   pick(a) {
     const st = ses.steps[ses.i]; if (ui.answered) return;
     ui.pick = +a; const ok = st.opts[ui.pick] === st.ans;
-    if (ses.exam) { accAdd(st, ok); if (st.gid) ses.res[st.gid] = ok; if (ok) ses.correct++; else { const k = errKey(st); if (k) { S.err[k] = 1; save(); } ses.miss.push({ q: st.sub || st.big || st.prompt, you: st.opts[ui.pick], ans: st.ans }); } if (ses.place) placeStop(); return next(); }
+    if (ses.exam) return examAnswer(st, ok, st.opts[ui.pick]);
     grade(ok);
   },
   check() {
     const st = ses.steps[ses.i]; if (ui.answered) return;
-    if (st.t === 'type') { if (!norm(ui.val || '')) return; grade(norm(ui.val) === norm(st.ans)); }
-    else if (st.t === 'build') grade(ui.order.map(x => st.toks[st.shuf[x]]).join(' ') === st.ans);
-    else grade(ui.order.map(x => st.shuf[x]).join('|') === st.rest.join('|'));
+    let ok, you;
+    if (st.t === 'type') { if (!norm(ui.val || '')) return; ok = norm(ui.val) === norm(st.ans); you = ui.val; }
+    else if (st.t === 'build') { you = (ui.order || []).map(x => st.toks[st.shuf[x]]).join(' '); ok = you === st.ans; }
+    else { const o = (ui.order || []).map(x => st.shuf[x]); ok = o.join('|') === st.rest.join('|'); you = o.join(' '); }
+    if (ses.exam) return examAnswer(st, ok, you);
+    grade(ok);
   },
   know() {
     const w = ses.steps[ses.i].w.w, dn = dayNum();
@@ -627,6 +655,8 @@ const act = {
     const vs = shuffle(ALL).slice(0, 20).map((w, i) => vq(w, ['def', 'syn', 'gap'][i % 3])).concat(shuffle(D.colloc.map((q, i) => i)).slice(0, 5).map(cq));
     run(t('mockT'), [...mixedGram(25), ...vs], s => { S.mock = { d: dateStr(), score: s.correct, of: s.steps.length }; S.mockBest = Math.max(S.mockBest || 0, s.correct); }, { exam: true, mins: 25 });
   },
+  mockR() { skillMock('reading', 35, 'mockRd', 'mockR'); },
+  mockL() { skillMock('listening', 20, 'mockLs', 'mockL'); },
   reset() { if (confirm(t('resetQ'))) { localStorage.removeItem(KEY); load(); view = 'home'; draw(); } }
 };
 
