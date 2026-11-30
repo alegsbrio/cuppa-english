@@ -39,8 +39,8 @@ Añadir 12 unidades nuevas (13–24) al final de `js/data/vocab.js` y `js/data/g
 - [x] Al fallar, mostrar la frase tal como la construyó el alumno, tachada, junto a la correcta; y notas de por qué en las colocaciones con falsos amigos.
 - [x] Notas por cada opción incorrecta en gramática, unidades 1–6 (sexto elemento de cada pregunta: `{ "opción incorrecta": "por qué no" }`).
 - [x] Notas por cada opción incorrecta en gramática, unidades 7–12.
-- [ ] Notas por cada opción incorrecta en gramática, unidades 13–18.
-- [ ] Notas por cada opción incorrecta en gramática, unidades 19–24.
+- [x] Notas por cada opción incorrecta en gramática, unidades 13–18.
+- [x] Notas por cada opción incorrecta en gramática, unidades 19–24.
 - [ ] Notas en las colocaciones que aún no tienen (102 de 152).
 - [ ] Opciones de vocabulario elegidas a mano para las palabras donde las aleatorias resulten ambiguas.
 - [ ] Plan hacia la fecha del examen: el alumno indica el día y la app reparte el trabajo y avisa si va con retraso.
@@ -76,3 +76,4 @@ El trabajo en bucle se detuvo el viernes 27 a las 15:09 y no se reanudó hasta e
 - 2026-11-30 · Respuestas incorrectas: al fallar una pregunta de hueco se muestra la frase del alumno tachada (✗) y la correcta. El motor admite notas por opción en gramática y una nota general en colocaciones; 50 colocaciones ya la tienen (falsos amigos y calcos del español: miss/lose, attend/assist, pretend/claim, lend/borrow, rise/raise, tell/say…). El validador comprueba el formato de las notas.
 - 2026-11-30 · Gramática, unidades 1–6: 96 notas, una por cada opción incorrecta de las 48 preguntas (por qué no vale esa opción, no solo cuál era la buena).
 - 2026-11-30 · Gramática, unidades 7–12: 96 notas más, una por cada opción incorrecta (pasiva, condicionales, relativos, gerundios e infinitivos, estilo indirecto, third conditional y conectores).
+- 2026-11-30 · Gramática, unidades 13–24: 192 notas más. Las 192 preguntas de gramática tienen ya una nota por cada opción incorrecta (384 en total).
