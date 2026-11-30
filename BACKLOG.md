@@ -44,7 +44,7 @@ Añadir 12 unidades nuevas (13–24) al final de `js/data/vocab.js` y `js/data/g
 - [x] Notas en las colocaciones que aún no tienen (102 de 152).
 - [x] Opciones de vocabulario elegidas a mano para las palabras donde las aleatorias resulten ambiguas.
 - [x] Plan hacia la fecha del examen: el alumno indica el día y la app reparte el trabajo y avisa si va con retraso.
-- [ ] Estadísticas por tema y por punto de gramática en Progreso, con acceso directo a practicar lo más flojo.
+- [x] Estadísticas por tema y por punto de gramática en Progreso, con acceso directo a practicar lo más flojo.
 - [ ] Pronunciación: escuchar, grabarse y comparar, palabra a palabra.
 
 ## 5. Pulido
@@ -80,3 +80,4 @@ El trabajo en bucle se detuvo el viernes 27 a las 15:09 y no se reanudó hasta e
 - 2026-11-30 · Colocaciones: nota en las 102 que faltaban, agrupadas por patrón (make/do, take, have, keep, lose, get, adverbios de grado y preposiciones con su equivalente en español). Las 152 tienen nota.
 - 2026-11-30 · Opciones a mano en «Complete the sentence»: los 64 adjetivos, 50 verbos y 17 phrasal verbs tienen tres opciones incorrectas elegidas para que no encajen en su frase (`DATA.gapOpts` en `vocab.js`). El validador exige que toda palabra nueva de esas categorías las traiga. Los sustantivos siguen con opciones automáticas de otros temas.
 - 2026-11-30 · Plan hacia el examen: tarjeta en Inicio para indicar la fecha. Calcula días restantes (reservando los últimos para simulacros), palabras y puntos de gramática pendientes, y dice si se va en plazo, justo o con retraso. El desafío diario pasa de 4 a hasta 8 palabras nuevas cuando la fecha lo exige. La fecha se guarda en `S.exam`; la prueba automática cubre fecha inválida, pasada, lejana y cercana.
+- 2026-11-30 · Estadísticas por unidad: se registra el acierto por tema de vocabulario y por punto de gramática (`S.ust`, claves `v<unidad>` y `g<unidad>`). En Progreso, «Tus puntos débiles» muestra los cinco peores por debajo del 85 % (con al menos cinco respuestas) y un botón para practicar cada uno; la lista completa queda desplegable. Empieza a contar desde ahora: el historial anterior no guardaba este detalle.

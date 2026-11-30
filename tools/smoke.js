@@ -145,6 +145,10 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
   }
   ok(C.state().streak === 15, 'fifteen days in a row should give a streak of 15, is ' + C.state().streak);
   views('after two weeks, in English');
+  C.act.nav('progress');
+  ok(Object.keys(C.state().ust).some(k => k[0] === 'v') && Object.keys(C.state().ust).some(k => k[0] === 'g'), 'accuracy should be recorded by vocabulary unit and by grammar unit');
+  ok(/data-act="(learnUnit|gramUnit)" data-arg="\d+"/.test(document.querySelector('#app').innerHTML), 'the progress screen should offer shortcuts to practise units');
+  ok(Object.keys(C.state().ust).every(k => /^[vg]\d+$/.test(k)), 'unit statistics should only use unit keys: ' + Object.keys(C.state().ust).filter(k => !/^[vg]\d+$/.test(k)));
 
   /* mock test */
   C.act.mock(); r = await play('mock test, all right'); perfect(r, 'mock test'); ok(r && r.total === 50, 'the mock test should have 50 questions');

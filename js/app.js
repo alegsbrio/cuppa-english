@@ -43,7 +43,7 @@ function sanitize(o) {
   const s = {
     xp: Math.max(0, num(o.xp, 0)), streak: Math.max(0, num(o.streak, 0)), best: Math.max(0, num(o.best, 0)), lastGoal: num(o.lastGoal, -1),
     lang: o.lang === 'en' ? 'en' : 'es', rate: [0.8, 0.95, 1.1].includes(o.rate) ? o.rate : 0.95, snd: o.snd !== false, ob: o.ob ? 1 : 0,
-    mockBest: Math.max(0, num(o.mockBest, 0)), mock: null, exam: typeof o.exam === 'string' && DAY.test(o.exam) ? o.exam : null, days: {}, words: {}, gram: {}, gt: {}, err: {}, acc: {}, done: {}
+    mockBest: Math.max(0, num(o.mockBest, 0)), mock: null, exam: typeof o.exam === 'string' && DAY.test(o.exam) ? o.exam : null, days: {}, words: {}, gram: {}, gt: {}, err: {}, acc: {}, ust: {}, done: {}
   };
   for (const k of ['mock', 'mockR', 'mockL']) { const m = o[k]; s[k] = m && typeof m.score === 'number' && typeof m.of === 'number' && DAY.test(m.d) ? { d: m.d, score: m.score, of: m.of } : null; }
   for (const [k, d] of ents(o.days)) {
@@ -53,7 +53,7 @@ function sanitize(o) {
   for (const [k, r] of ents(o.words)) if (r && typeof r === 'object') s.words[k] = { box: Math.min(5, Math.max(0, Math.round(num(r.box, 0)))), due: num(r.due, 0), up: num(r.up, 0) };
   for (const f of ['gram', 'err', 'done']) for (const [k, v] of ents(o[f])) if (v) s[f][k] = 1;
   for (const [k, v] of ents(o.gt)) s.gt[k] = num(v, 0);
-  for (const [k, v] of ents(o.acc)) if (Array.isArray(v)) s.acc[k] = [Math.max(0, num(v[0], 0)), Math.max(0, num(v[1], 0))];
+  for (const f of ['acc', 'ust']) for (const [k, v] of ents(o[f])) if (Array.isArray(v)) s[f][k] = [Math.max(0, num(v[0], 0)), Math.max(0, num(v[1], 0))];
   return s;
 }
 function load() {
@@ -115,6 +115,9 @@ const L = {
   exFinal: ['Última semana: haz un simulacro al día en Práctica.', 'Final week: do one mock test a day in Practice.'],
   exAdvice: ['Aprende palabras extra desde la Ruta, da prioridad a la gramática y a los simulacros, o plantéate una fecha posterior.', 'Learn extra words from the Path, give priority to grammar and mock tests, or consider a later date.'],
   exChange: ['Cambiar la fecha', 'Change the date'], exClear: ['Quitar la fecha', 'Remove the date'], exBad: ['Elige una fecha de hoy en adelante', 'Choose a date from today onwards'],
+  weakT: ['Tus puntos débiles', 'Your weak points'], weakN: ['Lo que más fallas, por tema y por punto de gramática, con acceso directo para practicarlo.', 'What you get wrong most, by topic and by grammar point, with a shortcut to practise it.'],
+  weakNone: ['Aún no hay datos suficientes. Sigue con los desafíos.', 'Not enough data yet. Keep doing the challenges.'], weakGood: ['Nada por debajo del 85 %. ¡Buen trabajo!', 'Nothing below 85%. Well done!'],
+  weakAll: ['Ver todas las unidades', 'See every unit'], ans: ['respuestas', 'answers'],
   cont: ['Continuar', 'Continue'], allDone: ['¡Día completado! Sigue en Práctica o vuelve mañana.', 'Day complete! Carry on in Practice or come back tomorrow.'],
   know: ['Ya la conozco →', 'I already know this →'],
   wfT: ['Formación de palabras (10 preguntas)', 'Word formation (10 questions)'],
@@ -207,7 +210,15 @@ const dueWords = () => { const dn = dayNum(); return learnt().filter(w => S.word
 const gramCount = ui => D.grammar[ui].qs.filter((q, qi) => S.gram[ui + '-' + qi]).length;
 const gramUnitIdx = () => D.grammar.findIndex((u, ui) => gramCount(ui) < 6);
 const gramPassed = () => D.grammar.filter((u, i) => gramCount(i) >= 6).length;
-const accAdd = (st, ok) => { if (!st.cat) return; const a = S.acc[st.cat] || (S.acc[st.cat] = [0, 0]); a[1]++; if (ok) a[0]++; };
+const bump = (o, k, ok) => { const a = o[k] || (o[k] = [0, 0]); a[1]++; if (ok) a[0]++; };
+// accuracy by exam component (S.acc) and by unit (S.ust: 'v<unit>' for its vocabulary, 'g<unit>' for its grammar)
+const accAdd = (st, ok) => {
+  if (!st.cat) return;
+  bump(S.acc, st.cat, ok);
+  const w = st.word && Object.prototype.hasOwnProperty.call(BY, st.word) ? BY[st.word] : null;
+  const k = st.gid ? 'g' + st.gid.split('-')[0] : w ? 'v' + w.u : null;
+  if (k) bump(S.ust, k, ok);
+};
 
 /* ---------- question builders ---------- */
 function vq(w, kind) {
@@ -571,6 +582,7 @@ function vProgress() {
   return `<header class="top"><div><h1>${t('progress')}</h1></div></header>
   <section class="card grid">${stat('🔥 ' + (S.lastGoal >= dn - 1 ? S.streak : 0), t('streak'))}${stat(S.best, t('best'))}${stat('⭐ ' + S.xp, 'XP')}${stat(lw.length + '/' + ALL.length, t('wLearnt'))}${stat(boxes[3] + boxes[4], t('wStrong'))}${stat(Object.keys(S.words).filter(k => k.startsWith('c:')).length + '/' + D.colloc.length, t('colDone'))}${stat(gd + '/' + D.grammar.length, t('gDone'))}${stat(sum(sk), t('skDone'))}${stat(S.mock ? S.mock.score + '/' + S.mock.of : '–', t('mockT'))}</section>
   ${readiness()}
+  ${weakHtml()}
   <section class="card"><h2>🏅 ${t('badges')}</h2><div class="badges">${BADGES.map(b => `<div class="badge ${b[3]() ? 'on' : ''}"><span>${b[0]}</span><small>${S.lang === 'en' ? b[2] : b[1]}</small></div>`).join('')}</div></section>
   <section class="card"><h2>${t('words')}</h2><p class="note">${t('boxes')}</p><div class="boxes">${boxes.map(b => `<div><i style="height:${Math.round(b / mx * 60) + 4}px"></i><small>${b}</small></div>`).join('')}</div></section>
   <section class="card"><h2>${t('settings')}</h2><label class="chk"><input type="checkbox" data-change="lang" ${S.lang === 'en' ? 'checked' : ''}> ${t('immersion')}</label>
@@ -585,6 +597,14 @@ function readiness() {
   const acc = (k, name) => { const a = S.acc[k] || [0, 0], p = a[1] ? Math.round(a[0] / a[1] * 100) : 0; return row(name, p, a[1] < 20 ? t('noData') : p + '% · ' + (p >= 80 ? 'B2 ✓' : p >= 60 ? 'B1+' : t('weak'))); };
   const cnt = (k, name) => { const n = D[k].filter(x => S.done[x.id]).length; return row(name, n / D[k].length * 100, n + '/' + D[k].length + ' ' + t('tasks')); };
   return `<section class="card"><h2>🎯 ${t('ready')}</h2><p class="note">${t('readyNote')}</p>${acc('core', 'Grammar & Vocabulary')}${acc('reading', 'Reading')}${acc('listening', 'Listening')}${cnt('writing', 'Writing')}${cnt('speaking', 'Speaking')}</section>`;
+}
+// accuracy by unit: the weakest five (below 85%, with at least five answers) and a shortcut to practise each
+function weakHtml() {
+  const rows = [];
+  D.vocab.forEach((u, i) => ['v', 'g'].forEach(k => { const a = S.ust[k + i]; if (a && a[1] >= 5) rows.push({ k, i, p: Math.round(a[0] / a[1] * 100), n: a[1] }); }));
+  const btn = r => `<button class="row" data-act="${r.k === 'v' ? 'learnUnit' : 'gramUnit'}" data-arg="${r.i}"><span>${r.k === 'v' ? '📖 ' + esc(D.vocab[r.i].title) : '🧩 ' + esc(D.grammar[r.i].title)}<small> · ${r.p}% · ${r.n} ${t('ans')}</small></span><span class="go">›</span></button>`;
+  const weak = rows.filter(r => r.p < 85).sort((a, b) => a.p - b.p).slice(0, 5);
+  return `<section class="card"><h2>🔎 ${t('weakT')}</h2><p class="note">${t('weakN')}</p>${!rows.length ? `<p class="note">${t('weakNone')}</p>` : weak.length ? weak.map(btn).join('') : `<p class="note">${t('weakGood')}</p>`}${rows.length ? `<details><summary>${t('weakAll')}</summary>${rows.map(btn).join('')}</details>` : ''}</section>`;
 }
 function vWelcome() {
   return `<div class="end"><div class="cup">☕</div><h1>Cuppa</h1><p class="score">${t('wTitle')}</p><ul class="wl"><li>${t('w1')}</li><li>${t('w2')}</li><li>${t('w3')}</li></ul><button class="btn red" data-act="placement">${t('wTest')}</button><button class="btn blue" data-act="skipOb">${t('wSkip')}</button></div>`;
