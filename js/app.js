@@ -43,7 +43,7 @@ function sanitize(o) {
   const s = {
     xp: Math.max(0, num(o.xp, 0)), streak: Math.max(0, num(o.streak, 0)), best: Math.max(0, num(o.best, 0)), lastGoal: num(o.lastGoal, -1),
     lang: o.lang === 'en' ? 'en' : 'es', rate: [0.8, 0.95, 1.1].includes(o.rate) ? o.rate : 0.95, snd: o.snd !== false, ob: o.ob ? 1 : 0,
-    mockBest: Math.max(0, num(o.mockBest, 0)), mock: null, days: {}, words: {}, gram: {}, gt: {}, err: {}, acc: {}, done: {}
+    mockBest: Math.max(0, num(o.mockBest, 0)), mock: null, exam: typeof o.exam === 'string' && DAY.test(o.exam) ? o.exam : null, days: {}, words: {}, gram: {}, gt: {}, err: {}, acc: {}, done: {}
   };
   for (const k of ['mock', 'mockR', 'mockL']) { const m = o[k]; s[k] = m && typeof m.score === 'number' && typeof m.of === 'number' && DAY.test(m.d) ? { d: m.d, score: m.score, of: m.of } : null; }
   for (const [k, d] of ents(o.days)) {
@@ -103,6 +103,18 @@ const L = {
   wTest: ['Hacer la prueba de nivel (5 min)', 'Take the level test (5 min)'], wSkip: ['Empezar desde el principio', 'Start from the beginning'],
   plRes: ['Dominas {n} de {t} puntos de gramática. Empiezas en la unidad {u}.', 'You have mastered {n} of {t} grammar points. You start at unit {u}.'],
   plAll: ['Dominas los {t} puntos de gramática. Tendrás repaso mixto cada día.', 'You have mastered all {t} grammar points. You will get a mixed review every day.'],
+  exT: ['Plan hacia el examen', 'Exam plan'], exSave: ['Guardar fecha', 'Save date'], exDays: ['días', 'days'],
+  exIntro: ['Indica la fecha de tu examen y la app repartirá el trabajo que te queda.', 'Enter your exam date and the app will spread out the work you have left.'],
+  exPast: ['La fecha que tenías ya ha pasado. Elige una nueva.', 'That date has passed. Choose a new one.'],
+  ex_ok: ['Vas en plazo. Con los desafíos diarios llegas a tiempo.', 'You are on track. The daily challenges will get you there in time.'],
+  ex_tight: ['Vas justo. No te saltes ningún día.', 'It is tight. Do not skip a day.'],
+  ex_behind: ['Vas con retraso: ni con el ritmo máximo da tiempo a verlo todo.', 'You are behind: even at the fastest pace there is not time for everything.'],
+  exDone: ['Has visto todo el contenido. Dedica los días que quedan a simulacros y a repasar tus errores.', 'You have covered all the content. Use the days left for mock tests and for reviewing your mistakes.'],
+  exWords: ['Te quedan {w} palabras nuevas: el desafío diario te dará {n} al día.', '{w} new words left: the daily challenge will give you {n} a day.'],
+  exUnits: ['Te quedan {u} puntos de gramática por superar.', '{u} grammar points left to pass.'],
+  exFinal: ['Última semana: haz un simulacro al día en Práctica.', 'Final week: do one mock test a day in Practice.'],
+  exAdvice: ['Aprende palabras extra desde la Ruta, da prioridad a la gramática y a los simulacros, o plantéate una fecha posterior.', 'Learn extra words from the Path, give priority to grammar and mock tests, or consider a later date.'],
+  exChange: ['Cambiar la fecha', 'Change the date'], exClear: ['Quitar la fecha', 'Remove the date'], exBad: ['Elige una fecha de hoy en adelante', 'Choose a date from today onwards'],
   cont: ['Continuar', 'Continue'], allDone: ['¡Día completado! Sigue en Práctica o vuelve mañana.', 'Day complete! Carry on in Practice or come back tomorrow.'],
   know: ['Ya la conozco →', 'I already know this →'],
   wfT: ['Formación de palabras (10 preguntas)', 'Word formation (10 questions)'],
@@ -292,13 +304,38 @@ function skillSteps(type, id) {
   return steps;
 }
 
+/* ---------- plan towards the exam date ---------- */
+// How much is left and how fast it has to go. The last days before the exam are kept free for mock tests and revision.
+function examPlan() {
+  if (!S.exam) return null;
+  const left = Math.round(Date.UTC(+S.exam.slice(0, 4), +S.exam.slice(5, 7) - 1, +S.exam.slice(8, 10)) / 864e5) - dayNum();
+  const study = Math.max(1, left - (left > 14 ? 7 : left > 5 ? 2 : 0));
+  const words = ALL.length - learnt().length, units = D.grammar.length - gramPassed();
+  return { left, study, words, units, perDay: Math.ceil(words / study), unitsPerDay: units / study };
+}
+// new words in the daily challenge: 4 normally, up to 8 when the exam date requires it
+function dailyWords() { const p = examPlan(); return p && p.left >= 0 ? Math.min(8, Math.max(4, p.perDay)) : 4; }
+function examCard() {
+  const p = examPlan();
+  const form = `<div class="exform"><input type="date" id="exd" min="${dateStr()}" value="${S.exam || ''}"><button class="btn blue" data-act="setExam">${t('exSave')}</button></div>`;
+  if (!p) return `<section class="card"><h2>🎯 ${t('exT')}</h2><p class="note">${t('exIntro')}</p>${form}</section>`;
+  if (p.left < 0) return `<section class="card"><h2>🎯 ${t('exT')}</h2><p class="note">${t('exPast')}</p>${form}</section>`;
+  const done = !p.words && !p.units;
+  const st = done ? 'ok' : (p.perDay > 8 || p.unitsPerDay > 1) ? 'behind' : (p.perDay > 4 || p.unitsPerDay > 0.5) ? 'tight' : 'ok';
+  return `<section class="card"><h2>🎯 ${t('exT')} <span class="n">${p.left} ${t('exDays')}</span></h2>
+  <p class="exst ${st}">${t(done ? 'exDone' : 'ex_' + st)}</p>
+  <ul class="exl">${p.words ? `<li>${t('exWords').replace('{w}', p.words).replace('{n}', dailyWords())}</li>` : ''}${p.units ? `<li>${t('exUnits').replace('{u}', p.units)}</li>` : ''}${p.left <= 7 ? `<li>${t('exFinal')}</li>` : ''}</ul>
+  ${st === 'behind' ? `<p class="note">${t('exAdvice')}</p>` : ''}
+  <details><summary>${t('exChange')}</summary>${form}<button class="link danger" data-act="clearExam">${t('exClear')}</button></details></section>`;
+}
+
 /* ---------- daily plan ---------- */
 function makePlan() {
   const dn = dayNum();
   const types = ['reading', 'listening', 'writing', 'speaking'], type = types[dn % 4], list = D[type];
   const item = (list.find(x => !S.done[x.id]) || list[Math.floor(dn / 4) % list.length]).id;
   return {
-    newW: ALL.filter(w => !S.words[w.w]).slice(0, 4).map(w => w.w),
+    newW: ALL.filter(w => !S.words[w.w]).slice(0, dailyWords()).map(w => w.w),
     gu: gramUnitIdx(),
     skill: [type, item],
     brit: [0, 1, 2, 3].map(i => (dn * 4 + i) % D.british.length)
@@ -306,7 +343,7 @@ function makePlan() {
 }
 function rec() { const k = dateStr(); if (!S.days[k]) { S.days[k] = { c: [0, 0, 0, 0, 0], xp: 0, plan: makePlan() }; save(); } else if (!S.days[k].plan) { S.days[k].plan = makePlan(); save(); } return S.days[k]; }
 // after learning words outside the daily challenge, point today's "New words" at words not seen yet
-function refreshNew() { const r = rec(); if (!r.c[0]) { r.plan.newW = ALL.filter(w => !S.words[w.w]).slice(0, 4).map(w => w.w); save(); } }
+function refreshNew() { const r = rec(); if (!r.c[0]) { r.plan.newW = ALL.filter(w => !S.words[w.w]).slice(0, dailyWords()).map(w => w.w); save(); } }
 function addXp(n) { S.xp += n; rec().xp += n; }
 const ICON = { reading: '📰', listening: '🎧', writing: '✍️', speaking: '🎙️' };
 function chInfo() {
@@ -499,7 +536,8 @@ function vHome() {
   <section class="card"><div class="lvl"><b>Level ${lv} · ${rank(lv)}</b><small>${S.xp - lb} / ${ln} XP</small></div>${bar(S.xp - lb, ln)}<div class="week">${week}</div></section>
   <section class="card"><h2>${t('challenges')} <span class="n">${n}/5</span></h2><div class="prog big"><i style="width:${n * 20}%"></i></div><p class="note">${t('goalNote')}</p>
   ${nx >= 0 ? `<button class="btn red cta" data-act="startCh" data-arg="${nx}">▶ ${t('cont')}: ${esc(ch[nx].t)}</button>` : `<p class="alldone">🏆 ${t('allDone')}</p>`}
-  ${ch.map((c, i) => `<button class="ch ${r.c[i] ? 'done' : ''}" data-act="startCh" data-arg="${i}"><span class="ic">${c.ic}</span><span class="tx"><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span><span class="go">${r.c[i] ? '✓' : t('start')}</span></button>`).join('')}</section>`;
+  ${ch.map((c, i) => `<button class="ch ${r.c[i] ? 'done' : ''}" data-act="startCh" data-arg="${i}"><span class="ic">${c.ic}</span><span class="tx"><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span><span class="go">${r.c[i] ? '✓' : t('start')}</span></button>`).join('')}</section>
+  ${examCard()}`;
 }
 function bar(a, b) { return `<div class="prog"><i style="width:${Math.round(a / b * 100)}%"></i></div>`; }
 function vPath() {
@@ -666,6 +704,12 @@ const act = {
   },
   mockR() { skillMock('reading', 35, 'mockRd', 'mockR'); },
   mockL() { skillMock('listening', 20, 'mockLs', 'mockL'); },
+  setExam() {
+    const v = String($('#exd').value || '').trim();
+    if (!DAY.test(v) || v < dateStr()) return toast(t('exBad'));
+    S.exam = v; refreshNew(); save(); draw();
+  },
+  clearExam() { S.exam = null; refreshNew(); save(); draw(); },
   reset() { if (confirm(t('resetQ'))) { localStorage.removeItem(KEY); load(); view = 'home'; draw(); } }
 };
 

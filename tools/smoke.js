@@ -107,8 +107,21 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
   for (let n = 0; n < 20 && Object.keys(C.state().err).length; n++) { C.act.errors(); await play('my mistakes'); }
   ok(Object.keys(C.state().err).length === 0, 'the mistakes list should empty once they are answered correctly');
 
+  /* exam plan: the date changes how many new words the daily challenge gives */
+  const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  C.act.nav('home'); page('home without exam date');
+  document.querySelector('#exd').value = iso(-3); C.act.setExam(); ok(!C.state().exam, 'a past exam date must be rejected');
+  document.querySelector('#exd').value = 'not a date'; C.act.setExam(); ok(!C.state().exam, 'an invalid exam date must be rejected');
+  document.querySelector('#exd').value = iso(300); C.act.setExam(); page('home, exam far away');
+  ok(C.state().exam === iso(300), 'a valid exam date should be saved');
+  nextDay(); C.act.nav('home'); ok(C.state().days[today()].plan.newW.length === 4, 'with the exam far away the daily challenge keeps 4 new words');
+  document.querySelector('#exd').value = iso(10); C.act.setExam(); page('home, exam in ten days');
+  ok(C.state().days[today()].plan.newW.length === 8, 'with the exam close the daily challenge gives 8 new words, has ' + C.state().days[today()].plan.newW.length);
+  C.act.startCh('0'); perfect(await play('eight new words'), 'eight new words');
+  C.act.clearExam(); page('home, exam date removed'); ok(!C.state().exam, 'the exam date can be removed');
+
   /* a missed day breaks the streak */
-  nextDay(2); C.act.nav('home');
+  nextDay(1); C.act.nav('home');
   for (let i = 0; i < 3; i++) { C.act.startCh(String(i)); await play('day 4 challenge ' + i, true, { know: i === 0 }); }
   S = C.state(); ok(S.streak === 1 && S.best === 2, 'after a missed day the streak restarts at 1 and best stays 2 (is ' + S.streak + '/' + S.best + ')');
 

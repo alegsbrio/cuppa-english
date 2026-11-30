@@ -121,6 +121,12 @@ select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid 
 .opt.good { border-color: var(--good); background: var(--goodbg); }
 .opt.bad { border-color: var(--bad); background: var(--badbg); }
 .opt:disabled { cursor: default; color: var(--ink); }
+.exform { display: flex; gap: 10px; align-items: stretch; margin-top: 8px; }
+.exform input { flex: 1; min-width: 0; font: inherit; padding: 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); }
+.exform .btn { width: auto; margin-top: 0; white-space: nowrap; }
+.exst { font-weight: 700; margin: 4px 0 8px; }
+.exst.ok { color: var(--good); } .exst.tight { color: var(--gold); } .exst.behind { color: var(--bad); }
+.exl { margin: 0 0 8px; padding-left: 20px; }
 input[type=text], textarea { width: 100%; font: inherit; font-size: 1.1rem; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); margin-top: 12px; }
 input[type=text]:focus, textarea:focus { outline: none; border-color: var(--blue); }
 .wc { font-size: .85rem; color: var(--mut); margin: 4px 0 8px; } .okc { color: var(--good); }
