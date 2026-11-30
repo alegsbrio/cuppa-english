@@ -329,7 +329,7 @@ function examPlan() {
 function dailyWords() { const p = examPlan(); return p && p.left >= 0 ? Math.min(8, Math.max(4, p.perDay)) : 4; }
 function examCard() {
   const p = examPlan();
-  const form = `<div class="exform"><input type="date" id="exd" min="${dateStr()}" value="${S.exam || ''}"><button class="btn blue" data-act="setExam">${t('exSave')}</button></div>`;
+  const form = `<div class="exform"><input type="date" id="exd" aria-label="${t('exT')}" min="${dateStr()}" value="${S.exam || ''}"><button class="btn blue" data-act="setExam">${t('exSave')}</button></div>`;
   if (!p) return `<section class="card"><h2>🎯 ${t('exT')}</h2><p class="note">${t('exIntro')}</p>${form}</section>`;
   if (p.left < 0) return `<section class="card"><h2>🎯 ${t('exT')}</h2><p class="note">${t('exPast')}</p>${form}</section>`;
   const done = !p.words && !p.units;
@@ -463,7 +463,7 @@ function stepHtml(st) {
   const dis = ui.answered ? 'disabled' : '';
   if (st.t === 'card') {
     const w = st.w;
-    h += `<div class="wcard"><span class="tag">${esc(w.pos)}</span><h1>${esc(w.w)} <button class="snd" data-act="say" data-arg="${esc(w.w)}">🔊</button></h1><p class="def">${esc(w.def)}</p><blockquote>${hl(w)} <button class="snd" data-act="say" data-arg="${esc(w.ex)}">🔊</button></blockquote><p class="syn">≈ ${esc(w.syn)}</p>${ui.es ? `<p class="es">🇪🇸 ${esc(w.es)}</p>` : `<button class="link" data-act="showEs">${t('showEs')}</button>`}<p><button class="link" data-act="know">${t('know')}</button></p></div>`;
+    h += `<div class="wcard"><span class="tag">${esc(w.pos)}</span><h1>${esc(w.w)} <button class="snd" aria-label="Listen" data-act="say" data-arg="${esc(w.w)}">🔊</button></h1><p class="def">${esc(w.def)}</p><blockquote>${hl(w)} <button class="snd" aria-label="Listen" data-act="say" data-arg="${esc(w.ex)}">🔊</button></blockquote><p class="syn">≈ ${esc(w.syn)}</p>${ui.es ? `<p class="es">🇪🇸 ${esc(w.es)}</p>` : `<button class="link" data-act="showEs">${t('showEs')}</button>`}<p><button class="link" data-act="know">${t('know')}</button></p></div>`;
   } else if (st.t === 'build') {
     const ord = ui.order || [];
     h += `<p class="prompt">${esc(st.prompt)}</p><button class="btn blue" data-act="say" data-arg="${esc(st.audio)}">🔊 Listen</button><div class="line">${ord.map((x, n) => `<button class="chip on" data-act="unplace" data-arg="${n}" ${dis}>${esc(st.toks[st.shuf[x]])}</button>`).join('')}</div><div class="pool">${st.shuf.map((ti, x) => ord.includes(x) ? '' : `<button class="chip" data-act="place" data-arg="${x}" ${dis}>${esc(st.toks[ti])}</button>`).join('')}</div>`;
@@ -479,11 +479,11 @@ function stepHtml(st) {
   } else if (st.t === 'info') {
     h += `<div class="info">${st.html}</div>`;
   } else if (st.t === 'mcq') {
-    h += `<p class="prompt">${esc(st.prompt)}</p>` + (st.big ? `<h1 class="big">${esc(st.big)} <button class="snd" data-act="say" data-arg="${esc(st.big)}">🔊</button></h1>` : '') + (st.sub ? `<p class="sub">${esc(st.sub)}</p>` : '') + '<div class="opts">' +
+    h += `<p class="prompt">${esc(st.prompt)}</p>` + (st.big ? `<h1 class="big">${esc(st.big)} <button class="snd" aria-label="Listen" data-act="say" data-arg="${esc(st.big)}">🔊</button></h1>` : '') + (st.sub ? `<p class="sub">${esc(st.sub)}</p>` : '') + '<div class="opts">' +
       st.opts.map((o, i) => `<button class="opt ${ui.answered ? (o === st.ans ? 'good' : i === ui.pick ? 'bad' : '') : ''}" data-act="pick" data-arg="${i}" ${dis}>${esc(o)}</button>`).join('') + '</div>';
   } else if (st.t === 'type') {
     h += `<p class="prompt">${esc(st.prompt)}</p>` + (st.audio ? `<button class="btn blue" data-act="say" data-arg="${esc(st.audio)}">🔊 Listen</button>` : '') + (st.sub ? `<p class="sub">${esc(st.sub)}</p>` : '') + (st.hint ? `<p class="hint">${esc(st.hint)}</p>` : '') +
-      `<input id="ti" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(ui.val || '')}" ${dis}>`;
+      `<input id="ti" type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(ui.val || '')}" ${dis}>`;
   } else if (st.t === 'order') {
     const ord = ui.order || [];
     h += `<span class="tag">Aptis Reading · Part 2</span><h3>${esc(st.title)}</h3><p class="instr">Put the sentences in the correct order. The first one is done for you.</p><div class="sent fixed">1. ${esc(st.first)}</div>` +
@@ -491,13 +491,13 @@ function stepHtml(st) {
       (ord.length < st.shuf.length ? '<hr>' : '') + st.shuf.map((s, x) => ord.includes(x) ? '' : `<button class="sent" data-act="place" data-arg="${x}">${esc(s)}</button>`).join('');
   } else if (st.t === 'write') {
     const k = st.task, n = wordCount(ui.val || '');
-    h += `<span class="tag">Aptis Writing · Part ${k.part}</span><h2>${esc(k.title)}</h2><div class="task">${paras(k.prompt)}</div><textarea id="wt" rows="9" spellcheck="false" ${ui.answered ? 'readonly' : ''}>${esc(ui.val || '')}</textarea><div id="wc" class="wc">${wcText(n, k)}</div>`;
+    h += `<span class="tag">Aptis Writing · Part ${k.part}</span><h2>${esc(k.title)}</h2><div class="task">${paras(k.prompt)}</div><textarea id="wt" aria-label="Your text" rows="9" spellcheck="false" ${ui.answered ? 'readonly' : ''}>${esc(ui.val || '')}</textarea><div id="wc" class="wc">${wcText(n, k)}</div>`;
     if (ui.answered) h += `<button class="link" data-act="copy">📋 Copy my text</button><h3>Model answer (B2)</h3><div class="model">${paras(k.model)}</div><h3>Tips</h3><ul>${k.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` + checklist(['I answered every part of the task', 'I stayed within the word limit', 'My register (formal / informal) fits the reader', 'I used linking words and checked my spelling']);
   } else if (st.t === 'speak') {
     const k = st.task, q = ui.q || 0;
     h += `<span class="tag">Aptis Speaking · Part ${k.part}</span><h2>${esc(k.title)}</h2>` + (k.pic ? `<div class="pic">🖼️ ${esc(k.pic)}</div>` : '') + (k.prep && !ui.answered ? '<p class="instr">In the exam you get one minute to prepare. Make a few notes on paper first.</p>' : '');
     if (!ui.answered) {
-      h += `<p class="qn">Question ${q + 1} of ${k.qs.length}</p><p class="sub">${esc(k.qs[q][0])} <button class="snd" data-act="say" data-arg="${esc(k.qs[q][0])}">🔊</button></p>` +
+      h += `<p class="qn">Question ${q + 1} of ${k.qs.length}</p><p class="sub">${esc(k.qs[q][0])} <button class="snd" aria-label="Listen" data-act="say" data-arg="${esc(k.qs[q][0])}">🔊</button></p>` +
         (ui.phase === 'talk' ? `<div class="count" id="count">${fmt(ui.left)}</div>${ui.rec ? '<p class="instr">● Recording…</p>' : '<p class="instr">No microphone available. Speak aloud anyway!</p>'}<button class="btn red" data-act="spStop">■ Stop</button>`
           : `<button class="btn red" data-act="spStart">● Start speaking (${k.qs[q][1]}s)</button>`);
     } else {
@@ -522,7 +522,7 @@ function footHtml(st) {
   const P = (act, label) => `<button id="primary" class="btn red" data-act="${act}">${label}</button>`;
   if (ui.answered && ['mcq', 'type', 'order', 'build'].includes(st.t)) {
     const corr = st.t === 'order' ? st.rest.map((s, i) => (i + 2) + '. ' + s).join(' ') : st.ans;
-    return `<div class="fb ${ui.ok ? 'good' : 'bad'}"><b>${ui.ok ? '✓ Correct!' + (ses.combo && ses.combo % 5 === 0 ? ` ${ses.combo} in a row · +5 XP` : '') : '✗ Not quite'}</b>${ui.ok ? '' : wrongHtml(st) + `<p>Answer: <b>${esc(corr)}</b></p>`}${st.expl ? `<p>${esc(st.expl)}</p>` : ''}${st.after ? `<p class="after">${esc(st.after)} <button class="snd" data-act="say" data-arg="${esc(st.after)}">🔊</button></p>` : ''}${P('next', 'Continue')}</div>`;
+    return `<div class="fb ${ui.ok ? 'good' : 'bad'}" role="status" aria-live="polite"><b>${ui.ok ? '✓ Correct!' + (ses.combo && ses.combo % 5 === 0 ? ` ${ses.combo} in a row · +5 XP` : '') : '✗ Not quite'}</b>${ui.ok ? '' : wrongHtml(st) + `<p>Answer: <b>${esc(corr)}</b></p>`}${st.expl ? `<p>${esc(st.expl)}</p>` : ''}${st.after ? `<p class="after">${esc(st.after)} <button class="snd" aria-label="Listen" data-act="say" data-arg="${esc(st.after)}">🔊</button></p>` : ''}${P('next', 'Continue')}</div>`;
   }
   if (st.t === 'say') return ui.phase === 'talk' ? '' : ui.url || ui.nomic ? P('sayDone', 'Continue') : '<button class="link" data-act="next">Skip this word</button>';
   if (ui.answered || st.t === 'card' || st.t === 'info') return P('next', 'Continue');
@@ -544,7 +544,7 @@ function sessionHtml() {
     return h + `<button id="primary" class="btn red" data-act="close">Continue</button></div>`;
   }
   const st = ses.steps[ses.i];
-  return `<div class="sbar"><button class="x" data-act="quit" aria-label="Close">✕</button><div class="prog"><i style="width:${Math.round(ses.i / ses.steps.length * 100)}%"></i></div>${ses.combo >= 3 ? `<span class="combo">🔥 ${ses.combo}</span>` : ''}${ses.exam ? '<span id="timer" class="timer"></span>' : ''}</div><div class="step">${stepHtml(st)}</div><div class="foot">${footHtml(st)}</div>`;
+  return `<div class="sbar"><button class="x" data-act="quit" aria-label="Close">✕</button><div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ses.i / ses.steps.length * 100)}"><i style="width:${Math.round(ses.i / ses.steps.length * 100)}%"></i></div>${ses.combo >= 3 ? `<span class="combo">🔥 ${ses.combo}</span>` : ''}${ses.exam ? '<span id="timer" class="timer"></span>' : ''}</div><div class="step" lang="en">${stepHtml(st)}</div><div class="foot" lang="en">${footHtml(st)}</div>`;
 }
 
 /* ---------- views ---------- */
@@ -573,7 +573,7 @@ function vUnit(i) {
   const u = D.vocab[i], g = D.grammar[i];
   return `<button class="link" data-act="nav" data-arg="path">${t('back')}</button><header class="top"><div><h1>${u.emoji} ${esc(u.title)}</h1><p>${esc(g.title)} · ${g.level}</p></div></header>
   <section class="card"><button class="btn red" data-act="learnUnit" data-arg="${i}">📖 ${t('learnUnit')}</button><button class="btn blue" data-act="gramUnit" data-arg="${i}">🧩 ${t('gramUnit')}</button></section>
-  <section class="card"><h2>${t('words')}</h2>${ALL.filter(w => w.u === i).map(w => `<div class="wrow ${S.words[w.w] ? 'k' : ''}"><button class="snd" data-act="say" data-arg="${esc(w.w)}">🔊</button><div><b>${esc(w.w)}</b> <small>${esc(w.pos)}</small><p>${esc(w.def)}</p></div><span class="bx">${S.words[w.w] ? '●'.repeat(Math.max(1, S.words[w.w].box)) : ''}</span></div>`).join('')}</section>`;
+  <section class="card"><h2>${t('words')}</h2>${ALL.filter(w => w.u === i).map(w => `<div class="wrow ${S.words[w.w] ? 'k' : ''}"><button class="snd" aria-label="Listen" data-act="say" data-arg="${esc(w.w)}">🔊</button><div><b>${esc(w.w)}</b> <small>${esc(w.pos)}</small><p>${esc(w.def)}</p></div><span class="bx">${S.words[w.w] ? '●'.repeat(Math.max(1, S.words[w.w].box)) : ''}</span></div>`).join('')}</section>`;
 }
 function vPractice() {
   const mrow = (a, label, m) => `<button class="row" data-act="${a}"><span>${label}${m ? `<small> · ${t('last')}: ${m.score}/${m.of} (${m.d})</small>` : ''}</span><span class="go">›</span></button>`;
@@ -622,6 +622,7 @@ function vWelcome() {
 }
 
 function draw() {
+  document.documentElement.lang = S.lang;
   const wel = !ses && !S.ob && S.xp === 0;
   document.body.classList.toggle('insession', !!ses || wel);
   const app = $('#app');
@@ -636,7 +637,7 @@ function draw() {
   }
   app.innerHTML = view === 'path' ? vPath() : view === 'unit' ? vUnit(viewArg) : view === 'practice' ? vPractice() : view === 'progress' ? vProgress() : vHome();
   $('#tabs').innerHTML = [['home', '☕', 'today'], ['path', '🗺️', 'path'], ['practice', '🎯', 'practice'], ['progress', '📈', 'progress']]
-    .map(x => `<button class="${view === x[0] || (view === 'unit' && x[0] === 'path') ? 'on' : ''}" data-act="nav" data-arg="${x[0]}"><span>${x[1]}</span>${t(x[2])}</button>`).join('');
+    .map(x => `<button class="${view === x[0] || (view === 'unit' && x[0] === 'path') ? 'on' : ''}" data-act="nav" data-arg="${x[0]}"${view === x[0] || (view === 'unit' && x[0] === 'path') ? ' aria-current="page"' : ''}><span aria-hidden="true">${x[1]}</span>${t(x[2])}</button>`).join('');
 }
 function toast(m) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = m; document.body.appendChild(el); setTimeout(() => el.remove(), 2500); }
 

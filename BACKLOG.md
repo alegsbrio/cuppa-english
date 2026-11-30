@@ -49,7 +49,7 @@ Añadir 12 unidades nuevas (13–24) al final de `js/data/vocab.js` y `js/data/g
 
 ## 5. Pulido
 
-- [ ] Revisar accesibilidad (foco visible, etiquetas, contraste en modo oscuro) y el diseño en pantallas de 320 px.
+- [x] Revisar accesibilidad (foco visible, etiquetas, contraste en modo oscuro) y el diseño en pantallas de 320 px.
 - [ ] Revisar todo el contenido existente buscando preguntas con más de una respuesta defendible y corregirlas.
 
 ## Hecho
@@ -82,3 +82,4 @@ El trabajo en bucle se detuvo el viernes 27 a las 15:09 y no se reanudó hasta e
 - 2026-11-30 · Plan hacia el examen: tarjeta en Inicio para indicar la fecha. Calcula días restantes (reservando los últimos para simulacros), palabras y puntos de gramática pendientes, y dice si se va en plazo, justo o con retraso. El desafío diario pasa de 4 a hasta 8 palabras nuevas cuando la fecha lo exige. La fecha se guarda en `S.exam`; la prueba automática cubre fecha inválida, pasada, lejana y cercana.
 - 2026-11-30 · Estadísticas por unidad: se registra el acierto por tema de vocabulario y por punto de gramática (`S.ust`, claves `v<unidad>` y `g<unidad>`). En Progreso, «Tus puntos débiles» muestra los cinco peores por debajo del 85 % (con al menos cinco respuestas) y un botón para practicar cada uno; la lista completa queda desplegable. Empieza a contar desde ahora: el historial anterior no guardaba este detalle.
 - 2026-11-30 · Pronunciación: sesión de 8 palabras en Práctica. En cada una se oye el modelo británico (palabra y frase), el alumno se graba y puede reproducir su grabación para compararla; sin micrófono, repite en voz alta. La comparación la hace el alumno de oído: no hay puntuación automática, porque el reconocimiento de voz del navegador envía el audio a servidores externos. La prueba automática cubre el camino con micrófono (simulado) y sin él.
+- 2026-11-30 · Accesibilidad y pantallas pequeñas. Contraste (tema claro): texto secundario 4,23→4,96, dorado como texto 2,90→5,61 y bordes de campos y opciones 1,34→3,67 (token nuevo `--edge`); el tema oscuro ya cumplía salvo los bordes (ahora 3,49). Foco de teclado visible, nombres accesibles en botones de audio y campos, aciertos y fallos marcados con ✓/✗ además del color, respuesta anunciada a lectores de pantalla, ejercicios marcados como inglés, botones táctiles de 40 px. A 320 px de ancho, medido en Chrome en 70 pantallas y pasos de sesión: nada se sale del ancho.

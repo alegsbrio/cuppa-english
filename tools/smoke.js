@@ -15,7 +15,7 @@ const el = id => els[id] || (els[id] = {
 const store = {};
 def('window', globalThis);
 def('localStorage', { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } });
-def('document', { querySelector: s => el(s), querySelectorAll: () => [], addEventListener() { }, createElement: () => el('tmp'), body: el('body'), head: el('head') });
+def('document', { querySelector: s => el(s), querySelectorAll: () => [], addEventListener() { }, createElement: () => el('tmp'), body: el('body'), head: el('head'), documentElement: el('html') });
 def('navigator', {});
 def('location', { protocol: 'http:', reload() { } });
 def('scrollTo', () => { });
