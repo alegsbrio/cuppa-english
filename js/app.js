@@ -202,7 +202,8 @@ function vq(w, kind) {
   // distractors: same part of speech but from other topics, so that only one option fits the context
   let pool = shuffle(ALL.filter(x => x.w !== w.w && x.pos === w.pos && x.u !== w.u));
   if (pool.length < 3) pool = pool.concat(shuffle(ALL.filter(x => x.w !== w.w && !pool.includes(x))));
-  const o = pool.slice(0, 3);
+  const picked = kind === 'gap' && D.gapOpts && D.gapOpts[w.w];
+  const o = picked ? picked.map(x => BY[x]) : pool.slice(0, 3);
   const base = { word: w.w, requeue: true, cat: 'core' };
   if (kind === 'build' && TTS) { const toks = w.ex.split(' '); return { ...base, t: 'build', prompt: 'Listen and put the words in order.', audio: w.ex, toks, shuf: shuffle(toks.map((x, i) => i)), ans: w.ex, after: w.def }; }
   if (kind === 'def') return { ...base, t: 'mcq', prompt: 'Which word matches this definition?', sub: w.def, opts: shuffle([w.w, ...o.map(x => x.w)]), ans: w.w, after: w.ex };

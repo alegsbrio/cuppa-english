@@ -23,6 +23,7 @@ App web estática para preparar el B2 del examen Aptis (General) con desafíos d
 - **Inglés británico** en ortografía y léxico (colour, flat, queue, at the weekend). Nivel B1 → B2 (MCER).
 - **Una sola respuesta correcta, sin discusión.** En cada pregunta comprueba que ninguna opción incorrecta sea aceptable en inglés británico estándar (ojo con pares como *have/take a break*, *make/take a decision*, *good at/in*). Si dudas, cambia la frase o la opción.
 - Las opciones incorrectas deben ser errores verosímiles para un hispanohablante (falsos amigos, calcos del español), no absurdos.
+- Cada adjetivo, verbo o phrasal verb nuevo necesita su entrada en `DATA.gapOpts` (`vocab.js`): tres palabras de la misma categoría que **no** puedan encajar en su frase de ejemplo.
 - Vocabulario: la frase de ejemplo contiene la palabra **exactamente como está escrita en la entrada** (sin conjugar ni pluralizar), la definición no la contiene, y el sinónimo es único en toda la app.
 - Gramática: cada unidad enseña por descubrimiento (ejemplos primero, regla después) e incluye la nota breve en español.
 - Las tareas de destrezas siguen el formato de las partes de Aptis General; los modelos de Writing respetan el límite de palabras.

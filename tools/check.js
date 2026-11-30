@@ -33,6 +33,15 @@ uniq(words, w => norm(w[0]), 'headword');
 uniq(words, w => norm(w[2]), 'synonym (synonyms are used as answer options, so each must be unique)');
 uniq(words, w => w[3], 'definition');
 
+// hand-picked options for sentence completion: three different headwords of the same part of speech as the answer
+const pos = {}; words.forEach(w => { pos[w[0]] = w[1]; });
+Object.entries(D.gapOpts || {}).forEach(([k, v]) => {
+  if (!pos[k]) return fail('gapOpts for an unknown word: ' + k);
+  if (!Array.isArray(v) || v.length !== 3 || new Set(v).size !== 3 || v.includes(k)) return fail('gapOpts needs three different words: ' + k);
+  v.forEach(x => { if (!pos[x]) fail('gapOpts of "' + k + '" uses an unknown word: ' + x); else if (pos[x] !== pos[k]) fail('gapOpts of "' + k + '" mixes parts of speech: ' + x); });
+});
+words.forEach(w => { if (['adjective', 'verb', 'phrasal verb'].includes(w[1]) && !(D.gapOpts || {})[w[0]]) fail('adjectives, verbs and phrasal verbs need hand-picked gapOpts: ' + w[0]); });
+
 // grammar: one unit per vocabulary unit, 8 questions each: [sentence with ___, correct, wrong, wrong, explanation]
 if (D.grammar.length !== D.vocab.length) fail('grammar units (' + D.grammar.length + ') must match vocabulary units (' + D.vocab.length + ')');
 const gqs = [];
